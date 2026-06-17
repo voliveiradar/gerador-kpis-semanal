@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Gerador de Infográficos — Envios</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#eee;padding:20px}
+h1{font-size:20px;font-weight:900;color:#111;margin-bottom:16px}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tab{padding:10px 24px;border-radius:6px 6px 0 0;font-size:14px;font-weight:700;cursor:pointer;border:2px solid #ccc;background:#ddd;color:#555}
+.tab.active{background:#FFD700;border-color:#E8C000;color:#111}
+.tab-content{display:none}.tab-content.active{display:block}
+.top-bar{background:#FFD700;border-radius:6px;padding:10px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+.top-bar span{font-size:17px;font-weight:900;color:#111}
+.top-bar label{font-size:13px;font-weight:700;color:#333}
+.top-bar input[type=text]{padding:5px 9px;font-size:14px;font-weight:700;border:2px solid #aaa;border-radius:4px}
+.top-bar input[type=number]{width:68px;padding:5px 7px;font-size:14px;font-weight:700;border:2px solid #aaa;border-radius:4px;text-align:center}
+.sec{border-radius:6px;padding:10px;margin-bottom:10px}
+.sec-r{background:#FFF9E0;border:2px solid #E8C000}
+.sec-p{background:#E8F4FF;border:2px solid #4A9EE0}
+.sec-e{background:#E8F5E8;border:2px solid #4A9A4A}
+.sec-d{background:#EBEBEB;border:2px solid #aaa}
+.sec-title{font-size:12px;font-weight:900;letter-spacing:1px;padding:3px 10px;border-radius:4px;margin-bottom:8px;display:inline-block;color:#fff}
+.st-r{background:#E8C000}.st-p{background:#4A9EE0}.st-e{background:#4A9A4A}.st-d{background:#888}
+.wh-grid{display:grid;grid-template-columns:210px repeat(4,1fr) 80px;gap:5px;margin-bottom:4px}
+.wh-grid span{font-size:11px;font-weight:700;color:#888;text-align:center}
+.wh-grid span:first-child{text-align:left;color:#555}
+.mr-grid{display:grid;grid-template-columns:210px repeat(4,1fr) 80px;gap:5px;align-items:center;margin-bottom:5px}
+.mr-grid input{width:100%;padding:5px;font-size:12px;border:1px solid #ccc;border-radius:4px;text-align:center}
+.mr-label{font-size:12px;font-weight:700;color:#333;line-height:1.3}
+.wow-b{font-size:11px;font-weight:700;text-align:center;padding:4px 2px;border-radius:4px}
+.wu{background:#e8f5e8;color:#2a7a2a}.wd{background:#fde8e8;color:#aa2222}.wn{background:#f0f0f0;color:#555}
+.btn-gen{background:#111;color:#fff;border:none;padding:12px;border-radius:6px;font-size:15px;font-weight:700;cursor:pointer;width:100%;margin-top:12px}
+.btn-gen:hover{background:#333}
+.btn-dl{background:#4A9A4A;color:#fff;border:none;padding:12px 36px;border-radius:6px;font-size:15px;font-weight:700;cursor:pointer;margin-top:12px}
+.btn-dl:hover{background:#3a7a3a}
+.preview-wrap{margin-top:16px;border:2px solid #ccc;border-radius:8px;overflow:auto;background:#f0f0f0;padding:10px}
+/* INFOGRÁFICO */
+.ig{font-family:Arial,sans-serif;background:#ffffff;padding:12px;display:inline-block}
+.ig-sub{background:#fff;border-radius:6px;padding:10px 16px;margin-bottom:10px;border:1px solid #ddd}
+.ig-sub h2{font-size:20px;font-weight:900;color:#222}
+.ig-sub p{font-size:12px;color:#555;margin-top:2px}
+.ig-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:start}
+.ig-panel{border-radius:6px;padding:9px}
+.ig-py{background:#FFF9E0;border:2px solid #E8C000}
+.ig-pp{background:#E8F4FF;border:2px solid #4A9EE0}
+.ig-pe{background:#E8F5E8;border:2px solid #4A9A4A}
+.ig-pd{background:#EBEBEB;border:2px solid #aaa}
+.ig-ph{text-align:center;font-size:12px;font-weight:900;letter-spacing:1px;border-radius:4px;padding:4px 8px;margin-bottom:8px;color:#fff}
+.ig-py .ig-ph{background:#E8C000}
+.ig-pp .ig-ph{background:#4A9EE0}
+.ig-pe .ig-ph{background:#4A9A4A}
+.ig-pd .ig-ph{background:#888}
+.ig-mc{background:#fff;border-radius:5px;padding:7px 9px;margin-bottom:7px;border:1px solid #ddd}
+.ig-mn{font-size:12px;font-weight:700;color:#333;margin-bottom:3px}
+.ig-mr{display:flex;align-items:center;gap:8px}
+.ig-ml{flex:1}
+.ig-mv{font-size:24px;font-weight:900;color:#111;line-height:1}
+.ig-mvsm{font-size:18px;font-weight:900;color:#111;line-height:1}
+.ig-ms{font-size:11px;color:#555;margin-top:2px}
+.ig-msr{font-size:11px;color:#CC0000;margin-top:1px}
+.ig-msg{font-size:11px;color:#008800;margin-top:1px}
+.ig-wl{font-size:9px;color:#888;display:flex;justify-content:space-between;margin-top:2px}
+.ig-kgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ig-kbox{background:#fff;border-radius:5px;padding:9px;border:1px solid #ddd;text-align:center}
+.ig-kt{font-size:12px;font-weight:700;color:#333}
+.ig-kv{font-size:24px;font-weight:900;color:#111;margin:3px 0}
+.ig-ks{font-size:10px;color:#555}
+.ig-ksr{font-size:10px;color:#CC0000}
+</style>
+</head>
+<body>
+<h1>Gerador de Infográficos — Envios</h1>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('frota')">Frota Dedicada</div>
+  <div class="tab" onclick="switchTab('spi')">REGIONAIS</div>
+</div>
+
+<!-- ===== FROTA DEDICADA ===== -->
+<div id="tab-frota" class="tab-content active">
+  <div class="top-bar">
+    <span>Frota Dedicada</span>
+    <label>Regional: <input type="text" id="f-regional" value="Frota Dedicada" style="width:160px"></label>
+    <label>Semana atual (W): <input type="number" id="f-week" value="17" min="1" max="99" oninput="frotaUpdateHeaders()"></label>
+  </div>
+  <div id="f-form"></div>
+  <button class="btn-gen" onclick="frotaGenerate()">Gerar Infográfico</button>
+  <div id="f-preview" style="display:none">
+    <div class="preview-wrap"><div id="f-ig" class="ig"></div></div>
+    <div style="text-align:center">
+      <button class="btn-dl" onclick="downloadPNG('f-ig','frota')">Baixar PNG</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SPI ===== -->
+<div id="tab-spi" class="tab-content">
+  <div class="top-bar">
+    <span>SPI</span>
+    <label>Regional: <input type="text" id="s-regional" value="SPI" style="width:120px"></label>
+    <label>Semana atual (W): <input type="number" id="s-week" value="17" min="1" max="99" oninput="spiUpdateHeaders()"></label>
+  </div>
+  <div id="s-form"></div>
+  <button class="btn-gen" onclick="spiGenerate()">Gerar Infográfico</button>
+  <div id="s-preview" style="display:none">
+    <div class="preview-wrap"><div id="s-ig" class="ig"></div></div>
+    <div style="text-align:center">
+      <button class="btn-dl" onclick="downloadPNG('s-ig','spi')">Baixar PNG</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== UTILS =====================
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach((el,i)=>{el.classList.toggle('active',['frota','spi'][i]===t)});
+  document.querySelectorAll('.tab-content').forEach((el,i)=>{el.classList.toggle('active',['frota','spi'][i]===t)});
+}
+
+function fmtVal(v,fmt){
+  const n=parseFloat(v);if(isNaN(n))return v||'—';
+  if(fmt==='pct1')return n.toFixed(1)+'%';
+  if(fmt==='pct2')return n.toFixed(2)+'%';
+  if(fmt==='dec1')return n.toFixed(1);
+  if(fmt==='dec2')return n.toFixed(2);
+  if(fmt==='int') return Math.round(n).toLocaleString('pt-BR');
+  return v;
+}
+
+function calcWoW(v3,v4,fmt,hib){
+  const a=parseFloat(v3),b=parseFloat(v4);
+  if(isNaN(a)||isNaN(b)||a===0)return{txt:'—',dir:0,good:false};
+  const diff=b-a;
+  let txt;
+  if(fmt==='int'||fmt==='qty')txt=(diff>=0?'+':'')+Math.round(diff).toLocaleString('pt-BR');
+  else if(fmt.startsWith('pct'))txt=(diff>=0?'+':'')+diff.toFixed(2)+'pp';
+  else txt=(diff>=0?'+':'')+diff.toFixed(2);
+  const dir=diff>0?1:diff<0?-1:0;
+  return{txt,dir,good:hib?dir>0:dir<0};
+}
+
+function getValsById(prefix,id){return[1,2,3,4].map(i=>(document.getElementById(prefix+id+'_'+i)||{}).value||'0');}
+
+function fmtSparkLabel(n,fmt){
+  if(fmt==='pct1') return n.toFixed(1)+'%';
+  if(fmt==='pct2') return n.toFixed(2)+'%';
+  if(fmt==='dec1') return n.toFixed(1);
+  if(fmt==='dec2') return n.toFixed(2).replace('.',',');
+  if(fmt==='int'){
+    const a=Math.abs(n);
+    if(a>=1000000) return (n/1000000).toFixed(1).replace('.',',')+' m';
+    if(a>=1000)    return (n/1000).toFixed(1).replace('.',',')+' k';
+    return Math.round(n).toString();
+  }
+  return Math.round(n).toString();
+}
+
+function sparkSVG(vals,color,fmt){
+  const nums=vals.map(v=>parseFloat(v)||0);
+  const mn=Math.min(...nums),mx=Math.max(...nums),range=mx-mn||1;
+  const W=124,H=52,PX=6,PT=18,PB=16;
+  const drawW=W-PX*2, drawH=H-PT-PB;
+  const pts=nums.map((n,i)=>[PX+Math.round(i*(drawW/3)),PT+Math.round(drawH-((n-mn)/range)*drawH)]);
+  const poly=pts.map(p=>p.join(',')).join(' ');
+  const circles=pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.5" fill="${color}"/>`).join('');
+  const labels=pts.map((p,i)=>{
+    const lbl=fmt?fmtSparkLabel(nums[i],fmt):nums[i];
+    /* intercala: par=acima, ímpar=abaixo — evita sobreposição entre pontos adjacentes */
+    const above=i%2===0;
+    const anchor=i===0?'start':i===nums.length-1?'end':'middle';
+    const xOff=i===0?1:i===nums.length-1?-1:0;
+    return`<text x="${p[0]+xOff}" y="${above?p[1]-7:p[1]+12}" font-size="9" fill="#333" text-anchor="${anchor}">${lbl}</text>`;
+  }).join('');
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="overflow:visible;display:block"><polyline points="${poly}" fill="none" stroke="${color}" stroke-width="2"/>${circles}${labels}</svg>`;
+}
+
+function metricCardHTML(m,vals,weeks){
+  const wow=calcWoW(vals[2],vals[3],m.fmt,m.hib);
+  const lc=wow.dir===0?'#888':wow.good?'#008800':'#CC0000';
+  const vc=wow.dir===0?'ig-ms':wow.good?'ig-msg':'ig-msr';
+  const sign=wow.dir>0?'+':'';
+  const isLong=m.fmt==='int'&&parseFloat(vals[3])>=10000;
+  return `<div class="ig-mc">
+    <div class="ig-mn">${m.label}</div>
+    <div class="ig-mr">
+      <div class="ig-ml">
+        <div class="${isLong?'ig-mvsm':'ig-mv'}">${fmtVal(vals[3],m.fmt)}</div>
+        <div class="ig-ms">W. Ant.: ${fmtVal(vals[2],m.fmt)}</div>
+        <div class="${vc}">Var WoW: ${wow.txt}</div>
+      </div>
+      <div>
+        ${sparkSVG(vals,lc,m.fmt)}
+        <div class="ig-wl" style="width:124px"><span>${weeks[0]}</span><span>${weeks[1]}</span><span>${weeks[2]}</span><span>${weeks[3]}</span></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function buildWHGrid(prefix){
+  return `<div class="wh-grid">
+    <span>Indicador</span>
+    <span data-wh="${prefix}0">W14</span><span data-wh="${prefix}1">W15</span>
+    <span data-wh="${prefix}2">W16</span><span data-wh="${prefix}3">W17</span>
+    <span>WoW</span>
+  </div>`;
+}
+
+function buildMRow(prefix,m){
+  const d=m.defaults||['','','',''];
+  return `<div class="mr-grid">
+    <span class="mr-label">${m.label}</span>
+    ${[0,1,2,3].map(i=>`<input id="${prefix}${m.id}_${i+1}" value="${d[i]}" oninput="updateWoW('${prefix}','${m.id}','${m.fmt}',${m.hib})">`).join('')}
+    <div class="wow-b wn" id="${prefix}wow_${m.id}">—</div>
+  </div>`;
+}
+
+function updateWoW(prefix,mid,fmt,hib){
+  const vals=[1,2,3,4].map(i=>(document.getElementById(prefix+mid+'_'+i)||{}).value||'0');
+  const wow=calcWoW(vals[2],vals[3],fmt,hib);
+  const b=document.getElementById(prefix+'wow_'+mid);
+  if(b){b.textContent=wow.txt;b.className='wow-b '+(wow.dir===0?'wn':wow.good?'wu':'wd');}
+}
+
+function updateAllWoW(prefix,metrics){
+  metrics.forEach(m=>updateWoW(prefix,m.id,m.fmt,m.hib));
+}
+
+function updateWHLabels(prefix,weeks){
+  document.querySelectorAll(`[data-wh^="${prefix}"]`).forEach(el=>{
+    const i=parseInt(el.getAttribute('data-wh').replace(prefix,''));
+    el.textContent=weeks[i];
+  });
+}
+
+function downloadPNG(elId,name){
+  const el=document.getElementById(elId);
+  html2canvas(el,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false}).then(canvas=>{
+    const a=document.createElement('a');
+    a.download=`infografico_${name}_W${new Date().getFullYear()}.png`;
+    a.href=canvas.toDataURL('image/png');
+    a.click();
+  });
+}
+
+// ===================== FROTA DEDICADA =====================
+const FROTA_SECTIONS = [
+  {id:'bloco1', label:'CUSTO & UTILIZAÇÃO', cls:'sec-r', tcls:'st-r', pcls:'ig-py', ph:'CUSTO & UTILIZAÇÃO', metrics:[
+    {id:'custoKM',   label:'Custo KM (DD vs FTL)',                   fmt:'pct1', hib:true,  defaults:['39','36','36','37']},
+    {id:'utilizacao',label:'(%) Utilização da Frota',                fmt:'pct1', hib:true,  defaults:['47','49','49','48']},
+    {id:'sharePrev', label:'Share de Dedicados (%) - Previsto',      fmt:'pct1', hib:true,  defaults:['38','38','39','36']},
+    {id:'shareReal', label:'Share de Dedicados (%) - Realizado',     fmt:'pct1', hib:true,  defaults:['38','38','39','36']},
+  ]},
+  {id:'bloco2', label:'SAVING', cls:'sec-p', tcls:'st-p', pcls:'ig-pp', ph:'SAVING', metrics:[
+    {id:'saving',    label:'Saving Semanal',                         fmt:'dec2', hib:true,  defaults:['0.30','0.36','0.36','0.31']},
+    {id:'circQTD',   label:'Circuitos Saving Negativo (qty)',        fmt:'qty',  hib:false, defaults:['3','4','4','7']},
+    {id:'circRS',    label:'Circuitos Saving Negativo (impacto R$)', fmt:'int',  hib:false, defaults:['16820','15592','8195','32959']},
+  ]},
+  {id:'bloco3', label:'DNUs', cls:'sec-e', tcls:'st-e', pcls:'ig-pe', ph:'DNUs', metrics:[
+    {id:'infruQTD',  label:'Infrutíferos (qty)',                     fmt:'qty',  hib:false, defaults:['197','119','112','198']},
+    {id:'infruRS',   label:'Infrutíferos (impacto R$)',              fmt:'int',  hib:false, defaults:['209402','118961','93545','175731']},
+    {id:'erroQTD',   label:'Erro de Priorização (qty)',              fmt:'qty',  hib:false, defaults:['','','','']},
+    {id:'erroRS',    label:'Erro de Priorização (impacto R$)',       fmt:'int',  hib:false, defaults:['','','','']},
+  ]},
+];
+const FROTA_ALL_METRICS = FROTA_SECTIONS.flatMap(s=>s.metrics);
+
+function frotaGetWeeks(){const w=parseInt(document.getElementById('f-week').value)||17;return['W'+(w-3),'W'+(w-2),'W'+(w-1),'W'+w];}
+
+const frotaWeekData={};
+let frotaPrevWeek=null;
+
+function frotaSaveCurrentValues(){
+  if(frotaPrevWeek===null)return;
+  const w=frotaPrevWeek;
+  if(!frotaWeekData[w])frotaWeekData[w]={};
+  FROTA_ALL_METRICS.forEach(m=>{
+    frotaWeekData[w][m.id]=[1,2,3,4].map(i=>{
+      const el=document.getElementById('f_'+m.id+'_'+i);
+      return el?el.value:'';
+    });
+  });
+}
+
+function frotaLoadValues(currentWeek){
+  const weeks=[currentWeek-3,currentWeek-2,currentWeek-1,currentWeek];
+  FROTA_ALL_METRICS.forEach(m=>{
+    [1,2,3,4].forEach((col,idx)=>{
+      const el=document.getElementById('f_'+m.id+'_'+col);
+      if(!el)return;
+      const wk=weeks[idx];
+      if(frotaWeekData[wk]&&frotaWeekData[wk][m.id]!==undefined){
+        el.value=frotaWeekData[wk][m.id][idx]??'';
+      } else if(idx===3){
+        el.value='';
+      }
+    });
+  });
+}
+
+function frotaUpdateHeaders(){
+  const currentWeek=parseInt(document.getElementById('f-week').value)||17;
+  frotaSaveCurrentValues();
+  frotaPrevWeek=currentWeek;
+  updateWHLabels('f_',frotaGetWeeks());
+  frotaLoadValues(currentWeek);
+  updateAllWoW('f_',FROTA_ALL_METRICS);
+}
+
+function buildFrotaForm(){
+  let html='';
+  FROTA_SECTIONS.forEach(s=>{
+    html+=`<div class="sec ${s.cls}"><div class="sec-title ${s.tcls}">${s.label}</div>${buildWHGrid('f_')}${s.metrics.map(m=>buildMRow('f_',m)).join('')}</div>`;
+  });
+  document.getElementById('f-form').innerHTML=html;
+  frotaUpdateHeaders();
+}
+
+function fmtFrota(v,fmt){
+  const n=parseFloat(v);if(isNaN(n))return v||'—';
+  if(fmt==='pct')  return n+'%';
+  if(fmt==='pct1') return n.toFixed(1)+'%';
+  if(fmt==='pct2') return n.toFixed(2)+'%';
+  if(fmt==='dec2') return 'R$'+n.toFixed(2).replace('.',',');
+  if(fmt==='qty')  return Math.round(n).toLocaleString('pt-BR');
+  if(fmt==='int')  return 'R$'+Math.round(n).toLocaleString('pt-BR');
+  return v;
+}
+
+function frotaCard(m,vals,weeks){
+  const wow=calcWoW(vals[2],vals[3],m.fmt,m.hib);
+  const lc=wow.dir===0?'#888':wow.good?'#008800':'#CC0000';
+  const vc=wow.dir===0?'ig-ms':wow.good?'ig-msg':'ig-msr';
+  const dv=fmtFrota(vals[3],m.fmt);
+  const isLong=dv.length>8;
+  return `<div class="ig-mc">
+    <div class="ig-mn">${m.label}</div>
+    <div class="ig-mr">
+      <div class="ig-ml">
+        <div class="${isLong?'ig-mvsm':'ig-mv'}">${dv}</div>
+        <div class="ig-ms">W. Ant.: ${fmtFrota(vals[2],m.fmt)}</div>
+        <div class="${vc}">Var WoW: ${wow.txt}</div>
+      </div>
+      <div style="overflow:visible;padding-right:4px">
+        ${sparkSVG(vals,lc,m.fmt)}
+        <div class="ig-wl" style="width:124px"><span>${weeks[0]}</span><span>${weeks[1]}</span><span>${weeks[2]}</span><span>${weeks[3]}</span></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function frotaGenerate(){
+  const weeks=frotaGetWeeks();
+  const regional=document.getElementById('f-regional').value||'Frota Dedicada';
+  const allVals={};
+  FROTA_ALL_METRICS.forEach(m=>{allVals[m.id]=[1,2,3,4].map(i=>document.getElementById('f_'+m.id+'_'+i).value||'0');});
+
+  const circWow=calcWoW(allVals.circQTD[2],allVals.circQTD[3],'qty',false);
+  const circRSWow=calcWoW(allVals.circRS[2],allVals.circRS[3],'int',false);
+  const infruWow=calcWoW(allVals.infruQTD[2],allVals.infruQTD[3],'qty',false);
+  const infruRSWow=calcWoW(allVals.infruRS[2],allVals.infruRS[3],'int',false);
+  const erroWow=calcWoW(allVals.erroQTD[2],allVals.erroQTD[3],'qty',false);
+  const erroRSWow=calcWoW(allVals.erroRS[2],allVals.erroRS[3],'int',false);
+
+  const panel=(s)=>`<div class="ig-panel ${s.pcls}"><div class="ig-ph">${s.ph}</div>${s.metrics.map(m=>frotaCard(m,allVals[m.id],weeks)).join('')}</div>`;
+
+  const currentWeekNum=parseInt(document.getElementById('f-week').value)||17;
+  const html=`
+    <div class="ig-sub"><h2>PRINCIPAIS KPIs (ATUALIZADO W${currentWeekNum})</h2></div>
+    <div class="ig-cols">
+      ${FROTA_SECTIONS.map(s=>panel(s)).join('')}
+    </div>
+    <div style="margin-top:10px;background:#555;border-radius:6px;padding:10px">
+      <div class="ig-ph" style="background:#888;margin-bottom:10px">INICIATIVAS EM ANDAMENTO</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div class="ig-kbox" style="display:flex;align-items:center;gap:10px">
+          <div style="min-width:14px;height:14px;background:#E8C000;border-radius:50%;flex-shrink:0"></div>
+          <div class="ig-kt" style="font-size:13px">Expansão / Novos Circuitos</div>
+        </div>
+        <div class="ig-kbox" style="display:flex;align-items:center;gap:10px">
+          <div style="min-width:14px;height:14px;background:#4A9EE0;border-radius:50%;flex-shrink:0"></div>
+          <div class="ig-kt" style="font-size:13px">Otimização de Circuitos Existentes</div>
+        </div>
+        <div class="ig-kbox" style="display:flex;align-items:center;gap:10px">
+          <div style="min-width:14px;height:14px;background:#4A9A4A;border-radius:50%;flex-shrink:0"></div>
+          <div class="ig-kt" style="font-size:13px">Adequação da Capacidade da Frota <span style="font-weight:400;color:#666">(visando redução de infrutíferos)</span></div>
+        </div>
+        <div class="ig-kbox" style="display:flex;align-items:center;gap:10px">
+          <div style="min-width:14px;height:14px;background:#4A9EE0;border-radius:50%;flex-shrink:0"></div>
+          <div class="ig-kt" style="font-size:13px">Absorção de Rotas CF MW</div>
+        </div>
+      </div>
+    </div>`;
+
+  document.getElementById('f-ig').innerHTML=html;
+  document.getElementById('f-preview').style.display='block';
+  document.getElementById('f-preview').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ===================== SPI =====================
+const SPI_SECTIONS=[
+  {id:'rent',label:'RENTABILIDADE',cls:'sec-r',tcls:'st-r',pcls:'ig-py',metrics:[
+    {id:'cps',    label:'CPS Operacional',                fmt:'dec2',hib:false,defaults:['3.05','3.05','2.74','2.71']},
+    {id:'wasted', label:'Wasted Trucks',                  fmt:'int', hib:false,defaults:['138744','40611','307478','158021']},
+    {id:'fcst',   label:'Posição Tarifária FCST',         fmt:'dec1',hib:false,defaults:['9.6','9.8','9.6','9.8']},
+    {id:'taradic',label:'Posição Tarifária Adic. (Média)',fmt:'dec1',hib:false,defaults:['8.0','9.1','10.3','10.3']},
+  ]},
+  {id:'prod',label:'PRODUTIVIDADE',cls:'sec-p',tcls:'st-p',pcls:'ig-pp',metrics:[
+    {id:'ader',   label:'Aderência Programação S+1',      fmt:'pct2',hib:true, defaults:['98.40','94.92','94.90','93.73']},
+    {id:'pallets',label:'Ocupação Pallets',               fmt:'pct2',hib:true, defaults:['73.50','73.50','78.50','78.80']},
+    {id:'water',  label:'Ocupação Waterfill',             fmt:'pct2',hib:true, defaults:['32.60','32.60','34.10','34.40']},
+    {id:'litrag', label:'Litragem',                       fmt:'dec1',hib:true, defaults:['18.1','17.8','17.5','17.4']},
+    {id:'spp',    label:'SPP',                            fmt:'dec1',hib:true, defaults:['86.0','86.0','86.0','86.0']},
+  ]},
+  {id:'kpi',label:'DEMAIS KPIs',cls:'sec-d',tcls:'st-d',pcls:'ig-pd',metrics:[
+    {id:'pacotes', label:'Pacotes',      fmt:'int',hib:true, defaults:['3456518','3900000','4700000','3484602']},
+    {id:'veiculos',label:'Veículos',     fmt:'int',hib:true, defaults:['13','13','13','2487']},
+    {id:'spiinfru',label:'Infrutíferos', fmt:'int',hib:false,defaults:['','','','']},
+  ]},
+];
+
+function spiGetWeeks(){const w=parseInt(document.getElementById('s-week').value)||17;return['W'+(w-3),'W'+(w-2),'W'+(w-1),'W'+w];}
+
+const spiWeekData={};
+let spiPrevWeek=null;
+
+function spiSaveCurrentValues(){
+  if(spiPrevWeek===null)return;
+  const w=spiPrevWeek;
+  if(!spiWeekData[w])spiWeekData[w]={};
+  SPI_SECTIONS.forEach(s=>s.metrics.forEach(m=>{
+    spiWeekData[w][m.id]=[1,2,3,4].map(i=>{
+      const el=document.getElementById('s_'+m.id+'_'+i);
+      return el?el.value:'';
+    });
+  }));
+}
+
+function spiLoadValues(currentWeek){
+  const weeks=[currentWeek-3,currentWeek-2,currentWeek-1,currentWeek];
+  SPI_SECTIONS.forEach(s=>s.metrics.forEach(m=>{
+    [1,2,3,4].forEach((col,idx)=>{
+      const el=document.getElementById('s_'+m.id+'_'+col);
+      if(!el)return;
+      const wk=weeks[idx];
+      if(spiWeekData[wk]&&spiWeekData[wk][m.id]!==undefined){
+        el.value=spiWeekData[wk][m.id][idx]??'';
+      } else if(idx===3){
+        el.value='';
+      }
+    });
+  }));
+}
+
+function spiUpdateHeaders(){
+  const currentWeek=parseInt(document.getElementById('s-week').value)||17;
+  spiSaveCurrentValues();
+  spiPrevWeek=currentWeek;
+  updateWHLabels('s_',spiGetWeeks());
+  spiLoadValues(currentWeek);
+  SPI_SECTIONS.forEach(s=>updateAllWoW('s_',s.metrics));
+}
+
+function buildSPIForm(){
+  let html='';
+  SPI_SECTIONS.forEach(s=>{
+    html+=`<div class="sec ${s.cls}"><div class="sec-title ${s.tcls}">${s.label}</div>${buildWHGrid('s_')}${s.metrics.map(m=>buildMRow('s_',m)).join('')}</div>`;
+  });
+  document.getElementById('s-form').innerHTML=html;
+  spiUpdateHeaders();
+}
+
+function spiGenerate(){
+  const weeks=spiGetWeeks();
+  const regional=document.getElementById('s-regional').value||'SPI';
+  const allVals={};
+  SPI_SECTIONS.forEach(s=>s.metrics.forEach(m=>{allVals[m.id]=[1,2,3,4].map(i=>document.getElementById('s_'+m.id+'_'+i).value||'0');}));
+
+  const panel=(s)=>`<div class="ig-panel ${s.pcls}"><div class="ig-ph">${s.label}</div>${s.metrics.map(m=>metricCardHTML(m,allVals[m.id],weeks)).join('')}</div>`;
+
+  const html=`
+    <div class="ig-sub"><h2>INFOGRÁFICOS ${regional} (ATUALIZADO ${weeks[3]})</h2><p>VISÃO EXECUTIVA DA OPERAÇÃO TENDÊNCIA ${weeks[0]} - ${weeks[3]}</p></div>
+    <div class="ig-cols">
+      ${SPI_SECTIONS.map(s=>panel(s)).join('')}
+    </div>`;
+
+  document.getElementById('s-ig').innerHTML=html;
+  document.getElementById('s-ig').style.minWidth='960px';
+  document.getElementById('s-preview').style.display='block';
+  document.getElementById('s-preview').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ===================== PERSISTÊNCIA (localStorage) =====================
+const STORAGE_KEY='frotaData_v2';
+
+function frotaSaveToStorage(){
+  const currentWeek=parseInt(document.getElementById('f-week').value)||17;
+  const regional=document.getElementById('f-regional').value;
+  const currentValues={};
+  FROTA_ALL_METRICS.forEach(m=>{
+    currentValues[m.id]=[1,2,3,4].map(i=>{
+      const el=document.getElementById('f_'+m.id+'_'+i);
+      return el?el.value:'';
+    });
+  });
+  // Atualiza weekData em memória também (para navegação entre semanas funcionar)
+  if(!frotaWeekData[currentWeek])frotaWeekData[currentWeek]={};
+  FROTA_ALL_METRICS.forEach(m=>{frotaWeekData[currentWeek][m.id]=currentValues[m.id];});
+  try{
+    localStorage.setItem(STORAGE_KEY,JSON.stringify({currentWeek,regional,currentValues,weekData:frotaWeekData}));
+  }catch(e){}
+}
+
+function frotaRestoreFromStorage(){
+  try{
+    const saved=localStorage.getItem(STORAGE_KEY);
+    if(!saved)return;
+    const d=JSON.parse(saved);
+    if(d.weekData)Object.assign(frotaWeekData,d.weekData);
+    if(d.currentWeek)document.getElementById('f-week').value=d.currentWeek;
+    if(d.regional)document.getElementById('f-regional').value=d.regional;
+    if(d.currentValues){
+      FROTA_ALL_METRICS.forEach(m=>{
+        if(!d.currentValues[m.id])return;
+        [1,2,3,4].forEach((col,idx)=>{
+          const el=document.getElementById('f_'+m.id+'_'+col);
+          if(el)el.value=d.currentValues[m.id][idx]||'';
+        });
+      });
+    }
+    updateWHLabels('f_',frotaGetWeeks());
+    updateAllWoW('f_',FROTA_ALL_METRICS);
+  }catch(e){}
+}
+
+// INIT
+buildFrotaForm();
+frotaRestoreFromStorage(); // restaura dados salvos antes de qualquer outra coisa
+frotaPrevWeek=parseInt(document.getElementById('f-week').value)||17;
+
+// Salva automaticamente em qualquer alteração no formulário
+document.getElementById('f-form').addEventListener('input',frotaSaveToStorage);
+document.getElementById('f-week').addEventListener('change',frotaSaveToStorage);
+document.getElementById('f-regional').addEventListener('input',frotaSaveToStorage);
+
+buildSPIForm();
+spiPrevWeek=parseInt(document.getElementById('s-week').value)||17;
+</script>
+</body>
+</html>
